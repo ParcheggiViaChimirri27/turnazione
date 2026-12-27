@@ -2,6 +2,7 @@ import { h, render, Component as Base } from 'preact';
 import { vista } from './vista.js';
 import { creaPdf } from './pdf.js';
 import * as Rete from './rete.js';
+import { anima, ferma, meteo, stagione } from './cielo.js';
 class DCLogic extends Base { render() { return vista(this.renderVals()); } }
 const A = 'TRAPASSO - AVERSA ENRICHETTA:34|PUCCIO MARISA:35|CARTOLANO - LOMBARDI:17|LEONE:30|LE PIANE:37|MAZZUCA PATRIZIA:31|ALESSIO CAVARRETTA:33|SALERNI:12|SANDULLI:11|PRESTA:18|ROMITI - MONTILLA:19|SANZI:36|MANGONE:14|CAMPENNÌ - POLITO:20|PISTOIA - GEMELLI:13|MILANO:29|RICCI DANTE:32|AGOSTO - PIANO RIALZ.:28|JIRILLO LUIGI:21|STAIANO:22|DEMASI ANTONINO INT. 8:27|RICCI ANGELO:8|MARASCO [B]:26|DEMASI - SCALA B PIANO 2:25|BOVIO:10|POLITI:23|MIRIGLIANI ROSA:24|CATRAMBONE:16';
 const B = "AGOSTO VIOLETTA 3° P.:34|SANZI:36|SQUILLACIOTI - VERALDI:2|PILÒ:35|ELIA:22|AVERSA ENRICHETTA:29|DEMASI FRANCESCO:21|BARBUTO:30|D'AGOSTINO:31|RICCELLI:26|AVERSA - GEMELLI:28|MANNO:24|VARANO:27|LUCENTE:25|COLACINO:23|CIANFLONE:32|MANCUSO:20|MIRIGLIANI RAFFAELE:33|AGOSTO SEMINT.:17|EREDI PUCCIO ANGELA:9|EREDI SPADARO:19|SELVAGGIO:37|JIRILLO QUINTINO:18|RUSSO:11|PISTOIA FRANCESCO:15|DEMASI INT. 6:12|MARASCO [C]:8|CATRAMBONE:16";
@@ -142,9 +143,9 @@ class Component extends DCLogic {
       const fv = st.fav && c && st.stars.includes(c.n), tone = k ? '#FFFFFF' : m ? '#17407A' : fv ? '#FFC800' : null;
       const rest = [...new Set(ALL.filter((r) => r[1] === n && !(c && r[0] === c.n)).map((r) => short(r[0])))];
       return { n, x, y, a, back: -a, w: w || 30, h: h || 35, c, tone,
-        px: x + 75, py: y + 10, label: tone ? n : '', fs: 26, bg: tone || 'transparent', z: k ? 4 : m || fv ? 3 : 1, fv, glow: k ? '0 0 0 4px #17407A' : m ? '0 0 0 3px #FFFFFF' : fv ? '0 0 0 2px #14233B' : 'none', numFg: k ? (c ? TINT[c.n] : '#14233B') : fv && !m ? '#14233B' : '#FFFFFF',
+        px: x + 75, py: y + 10, label: tone ? n : '', fs: 30, bg: tone || 'transparent', z: k ? 4 : m || fv ? 3 : 1, fv, glow: k ? '0 0 0 4px #17407A' : m ? '0 0 0 3px #FFFFFF' : fv ? '0 0 0 2px #14233B' : 'none', numFg: k ? (c ? TINT[c.n] : '#14233B') : fv && !m ? '#14233B' : '#FFFFFF',
         tint: c ? TINT[c.n] : '#5A697E', tap: () => this.pick(n),
-        cell: () => (this.wide ? this.pick(n) : this.setState({ sheet: { spot: n } })), cellBd: k ? '3px solid #E08A00' : '1px solid ' + (m ? '#17407A' : '#D3DCE6'), brief: c ? brief(c.n) : 'Libero', cellBg: m ? '#17407A' : fv ? '#FFC800' : '#FFFFFF', cellFg: m ? '#FFFFFF' : '#14233B', 
+        cell: () => (this.wide ? this.pick(n) : this.setState({ sheet: { spot: n } })), cellBd: k || m ? '3px solid #14233B' : fv ? '4px solid #FFC800' : '1px solid #C3CEDA', cellIn: 'none', brief: c ? brief(c.n) : 'Libero',
         who: c ? nice(c.n) + (m ? ' (tu)' : '') : p.free ? 'Libero per tutti' : 'Non assegnato', kind: c ? c.k : '', others: rest.length ? 'Altri turni: ' + rest.join(', ') : 'Sempre suo',
         aria: 'Posto ' + n + ', ' + (c ? nice(c.n) + ', ' + c.k : 'libero'), open: () => this.setState({ sheet: { spot: n } }) };
     });
@@ -178,7 +179,7 @@ class Component extends DCLogic {
       scroller: this.scroller, mapBox: this.mapBox, pvBox: this.pvBox, ms, mx: Math.round(picW / 2 - (202 + 75) * ms - Math.max(0, Math.min(90, (picW - 400 * ms) / 2 - 4))), my: Math.round(st.vh / 2 - (383 + 10) * ms), notMap: st.tab !== 'map', hint: !st.pick && !fav, showGrid: st.tab === 'map' && (grid || both), showPic: st.tab === 'map' && !grid, isPic: st.tab === 'map' && !grid, isGrid: st.tab === 'map' && grid,
       picBg: st.tab === 'map' && !grid ? '#17407A' : 'transparent', picFg: st.tab === 'map' && !grid ? '#FFFFFF' : '#46556B', gridBg: st.tab === 'map' && grid ? '#17407A' : 'transparent', gridFg: st.tab === 'map' && grid ? '#FFFFFF' : '#46556B',
       setPic: () => { this.go({ tab: 'map', view: 'map' }); }, setGrid: () => { this.go({ tab: 'map', view: 'grid', pick: null }); },
-      cellNum: Math.round(Math.max(18, Math.min(44, ch * .4, cw * .5))), cellName: Math.round(Math.max(12, Math.min(23, cw * .215, ch * .32)) * 10) / 10, spots, toast: st.toast, sheet: !!st.sheet, close: () => this.setState({ sheet: null }),
+      cellNum: Math.round(Math.max(18, Math.min(50, ch * .48, cw * .56))), cellName: Math.round(Math.max(12, Math.min(23, cw * .215, ch * .32)) * 10) / 10, spots, toast: st.toast, sheet: !!st.sheet, close: () => this.setState({ sheet: null }),
       notNow: !now, goToday: () => setI(CUR), prev: () => setI(st.i - 1), next: () => setI(st.i + 1),
       range: rg(p), rangeNote: now ? (left === 1 ? 'In corso, cambia domani' : 'In corso, altri ' + left + ' giorni') : p.free ? 'Parcheggio libero' : st.i === CUR + 1 ? 'Prossimo turno' : st.i < CUR ? 'Turno passato' : 'Turno futuro',
       date: st.day || iso(now ? TODAY : p.start),
@@ -245,7 +246,8 @@ const INVIA = puoInviare();
 
 class App extends Component {
   constructor(p) {
-    super(p); app = this;
+    super(p); app = this; this.state.quadro = stagione;
+    this.cielo = (el) => { this.cv = el; if (el) this.tempo(); else ferma(); };
     if (rd('preferiti', null) === null) { try { const v = JSON.parse(localStorage.getItem('parkingFavorites') || '[]'), s = v.map((n) => NAMES.find((x) => x.toLowerCase() === String(n).trim().toLowerCase())).filter(Boolean).slice(0, 8); if (s.length) { this.state.stars = s; wr('preferiti', s); } } catch (e) {} }
     if (this.state.me && !NAMES.includes(this.state.me)) this.state.me = null;
     this.state.stars = this.state.stars.filter((n) => NAMES.includes(n));
@@ -255,9 +257,12 @@ class App extends Component {
     addEventListener('popstate', () => { if (this.salta) { this.salta = false; return; } this.dentro = false; this.indietro(); });
     addEventListener('keydown', (e) => { if (e.key === 'Escape') { const s = this.state; if (s.pdf || s.sheet) this.setState(s.pdf ? { pdf: null } : { sheet: null }); } });
     const giorno = iso(new Date()), oggi = () => { const s = this.state; if (iso(new Date()) !== giorno && !s.edit && !s.pdf && !occupato) location.reload(); };
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { oggi(); aggiorna(); } else Rete.esci(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { oggi(); aggiorna(); if (this.cv) this.tempo(); } else Rete.esci(); });
     setInterval(oggi, 60000); aggiorna();
   }
+  async tempo() { const t = await meteo(); if (!this.cv) return; const n = t === 'neve' ? 5 : stagione; if (n !== this.state.quadro) this.setState({ quadro: n }); clearTimeout(this.tc); this.tc = setTimeout(() => anima(this.cv, t), 250); }
+  /* chi tocca appena fuori da un posto prende il piu' vicino: utile sugli schermi piccoli */
+  vicino(e) { if (e.target.closest('button')) return; const r = [...e.currentTarget.querySelectorAll('button[aria-label^="Posto "]')].map((b) => { const q = b.getBoundingClientRect(); return [Math.hypot(q.left + q.width / 2 - e.clientX, q.top + q.height / 2 - e.clientY), b]; }).sort((a, b) => a[0] - b[0])[0]; if (r && r[0] < 30) r[1].click(); }
   /* tasto Indietro del telefono: chiude quello che è aperto invece di uscire */
   indietro() { const s = this.state; if (s.pdf) this.setState({ pdf: null }); else if (s.sheet) this.setState({ sheet: null }); else if (s.edit) this.go({ edit: null }); else if (s.tab === 'manage') this.go({ tab: 'people', q: '' }); else if (s.tab !== 'map') this.go({ tab: 'map' }); }
   componentDidUpdate(_, prev) {
@@ -283,7 +288,7 @@ class App extends Component {
   }
   renderVals() {
     const v = super.renderVals(), s = this.state, MSG = { no: 'Parola d’ordine sbagliata.', troppi: 'Troppi tentativi. Riprova tra qualche minuto.', rete: 'Non c’è connessione. Riprova.', errore: 'Firebase non risponde: controlla config.js e le istruzioni.' };
-    return Object.assign(v, { pwCls: s.eye ? '' : 'segreto', pwMsg: MSG[s.pwErr] || '', pwGo: s.busy ? 'Un attimo…' : 'Entra', mgGo: s.busy ? 'Salvo…' : 'Salva', mgResetLabel: s.sicuro ? 'Tocca ancora per confermare' : 'Torna ai nomi originali', solo: !Rete.attiva, pvPrint: () => this.stampa(), pvPrintLabel: s.pvBusy ? 'Preparo…' : INVIA ? 'Stampa o invia' : 'Stampa', pvSaveOn: !iOS, pvSave: () => this.conPdf((b, n) => this.scarica(b, n)) });
+    return Object.assign(v, { mappa: 'mappa-' + s.quadro + '.webp', mini: 'mini-' + s.quadro + '.webp', cielo: this.cielo, vicino: this.vicino, pwCls: s.eye ? '' : 'segreto', pwMsg: MSG[s.pwErr] || '', pwGo: s.busy ? 'Un attimo…' : 'Entra', mgGo: s.busy ? 'Salvo…' : 'Salva', mgResetLabel: s.sicuro ? 'Tocca ancora per confermare' : 'Torna ai nomi originali', solo: !Rete.attiva, pvPrint: () => this.stampa(), pvPrintLabel: s.pvBusy ? 'Preparo…' : INVIA ? 'Stampa o invia' : 'Stampa', pvSaveOn: !iOS, pvSave: () => this.conPdf((b, n) => this.scarica(b, n)) });
   }
 }
 const radice = document.getElementById('app'); radice.textContent = ''; render(h(App, { h: '100%' }), radice);

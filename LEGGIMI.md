@@ -23,3 +23,9 @@ Per cambiare la parola d'ordine: elimina l'utente in Authentication e ricrealo c
 - `data.json`: nomi e posti di partenza. Dopo il primo salvataggio dall'app valgono quelli su Firebase.
 - `app.js`: programma pronto. Il codice leggibile è in `sorgente`.
 - `sw.js`: apertura veloce e uso senza connessione. **Ogni volta che cambi un file**, aumenta il numero in `VERSIONE`, così i telefoni si aggiornano.
+- `mappa-1..5.webp`: primavera, estate, autunno, inverno, neve. L'app scarica solo quella che serve.
+
+## Stagioni e meteo
+La mappa cambia da sola con la stagione; un'animazione leggera segue il meteo di Catanzaro e si ferma dopo pochi secondi.
+Per provarle aggiungi all'indirizzo `?prova=` e una di queste parole: primavera, estate, autunno, inverno, neve, pioggia, nuvole, sole.
+Dati meteo: [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
