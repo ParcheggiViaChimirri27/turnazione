@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Tutti possono leggere i turni, solo il gestore può cambiarli.
+    match /parcheggi/dati {
+      allow get: if true;
+      allow create, update: if request.auth != null
+        && request.auth.token.email == 'gestore@parcheggi-chimirri27.it'
+        && request.resource.data.keys().hasOnly(['json'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 20000;
+    }
+  }
+}
