@@ -1,5 +1,5 @@
 /* A ogni aggiornamento dei file aumenta il numero di VERSIONE: i telefoni prendono da soli i file nuovi. */
-const VERSIONE = 'parcheggi-2027-8';
+const VERSIONE = 'parcheggi-2027-9';
 const SUBITO = ['./', 'index.html', 'style.css', 'config.js', 'app.js', 'manifest.webmanifest', 'cartello.webp', 'icon.svg', 'font-testo.woff2', 'font-numeri.woff2'];
 const DOPO = ['data.json', 'pianta-a4.png', 'pianta-a3.png', 'qr.png', 'font-numeri.ttf', 'font-testo-600.ttf', 'font-testo-700.ttf', 'font-testo-800.ttf', 'jspdf.umd.min.js'];
 /* solo la mappa della stagione in corso; le altre arrivano quando servono */
