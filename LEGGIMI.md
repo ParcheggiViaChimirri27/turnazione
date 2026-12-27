@@ -29,3 +29,6 @@ Per cambiare la parola d'ordine: elimina l'utente in Authentication e ricrealo c
 La mappa cambia da sola con la stagione; un'animazione leggera segue il meteo di Catanzaro e si ferma dopo pochi secondi.
 Per provarle aggiungi all'indirizzo `?prova=` e una di queste parole: primavera, estate, autunno, inverno, neve, pioggia, nuvole, sole.
 Dati meteo: [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
+
+## Icona su iPhone
+L'icona è scritta in base64 dentro `index.html` (`apple-touch-icon`): con iOS 27 il telefono non riesce a scaricarla da un indirizzo. Se cambi icona, va sostituita anche lì.
