@@ -4,17 +4,17 @@ import { creaPdf } from './pdf.js';
 import * as Rete from './rete.js';
 import { anima, ferma, meteo, stagione } from './cielo.js';
 class DCLogic extends Base { render() { return vista(this.renderVals()); } }
-const A = 'TRAPASSO - AVERSA ENRICHETTA:34|PUCCIO MARISA:35|CARTOLANO - LOMBARDI:17|LEONE:30|LE PIANE:37|MAZZUCA PATRIZIA:31|ALESSIO CAVARRETTA:33|SALERNI:12|SANDULLI:11|PRESTA:18|ROMITI - MONTILLA:19|SANZI:36|MANGONE:14|CAMPENNÌ - POLITO:20|PISTOIA - GEMELLI:13|MILANO:29|RICCI DANTE:32|AGOSTO - PIANO RIALZ.:28|JIRILLO LUIGI:21|STAIANO:22|DEMASI ANTONINO INT. 8:27|RICCI ANGELO:8|MARASCO [B]:26|DEMASI - SCALA B PIANO 2:25|BOVIO:10|POLITI:23|MIRIGLIANI ROSA:24|CATRAMBONE:16';
-const B = "AGOSTO VIOLETTA 3° P.:34|SANZI:36|SQUILLACIOTI - VERALDI:2|PILÒ:35|ELIA:22|AVERSA ENRICHETTA:29|DEMASI FRANCESCO:21|BARBUTO:30|D'AGOSTINO:31|RICCELLI:26|AVERSA - GEMELLI:28|MANNO:24|VARANO:27|LUCENTE:25|COLACINO:23|CIANFLONE:32|MANCUSO:20|MIRIGLIANI RAFFAELE:33|AGOSTO SEMINT.:17|EREDI PUCCIO ANGELA:9|EREDI SPADARO:19|SELVAGGIO:37|JIRILLO QUINTINO:18|RUSSO:11|PISTOIA FRANCESCO:15|DEMASI INT. 6:12|MARASCO [C]:8|CATRAMBONE:16";
+const A = 'TRAPASSO - AVERSA E. [D]:34|PUCCIO MARISA [D]:35|CARTOLANO - LOMBARDI [D]:17|LEONE C. [D]:30|LE PIANE [D]:37|MAZZUCA P. [D]:31|ALESSIO CAVARRETTA [D]:33|SALERNI [A]:12|SANDULLI A. [D]:11|PRESTA - MONTAGNA [A]:18|ROMITI - MONTILLA [A]:19|SANZI [A]:36|CARTOLANO N. [A]:14|CAMPENNÌ - POLITO [D]:20|PISTOIA - GEMELLI [B]:13|MILANO N. [D]:29|RICCI - SITÀ [A]:32|AGOSTO_STUDIO [D]:28|JIRILLO LUIGI [B]:21|GRIFFO M. [B]:22|DEMASI A. [A]:27|RICCI - ALFIERI [B]:8|MARASCO [B]:26|DEMASI M. [B]:25|BOVIO - VIGNANDO [A]:10|ROMANO - GALIANO [B]:23|MIRIGLIANI ROSA [C]:24|CATRAMBONE [A]:16';
+const B = "AGOSTO V. [D]:34|SANZI [A]:36|SQUILLACIOTI - VERALDI [C]:2|PILÒ L. [A]:35|ELIA - FASANO [C]:22|AVERSA E. [C]:29|DEMASI - BRUNO [B]:21|BARBUTO - SCAMARDÌ [C]:30|D'AGOSTINO M. [C]:31|RICCELLI - SORRENTINO [C]:26|AVERSA - GEMELLI [C]:28|FILARDO - LACQUANITI [C]:24|VARANO - SEMENTINA [C]:27|GUZZO V. [C]:25|COLACINO [C]:23|CIANFLONE - CLERICÒ [C]:32|MANCUSO - FAZIO [B]:20|MIRIGLIANI RAF. [A]:33|CANINO R. [D]:17|EREDI PUCCIO A. [B]:9|EREDI SPADARO [B]:19|SELVAGGIO - TOMASELLI [B]:37|JIRILLO Q. [B]:18|RUSSO [A]:11|PISTOIA F. [B]:15|DEMASI - MARASCIO [A]:12|MARASCO [C]:8|CATRAMBONE [A]:16";
 const SM = {
-A1: 'TRAPASSO - AVERSA ENRICHETTA:5|PUCCIO MARISA:10|CARTOLANO - LOMBARDI:14|LEONE:3|LE PIANE:13|MAZZUCA PATRIZIA:4|ALESSIO CAVARRETTA:1',
-A2: 'SALERNI:10|SANDULLI:1|PRESTA:5|ROMITI - MONTILLA:14|SANZI:13|MANGONE:4|CAMPENNÌ - POLITO:3',
-A3: 'PISTOIA - GEMELLI:13|MILANO:14|RICCI DANTE:1|AGOSTO - PIANO RIALZ.:10|JIRILLO LUIGI:5|STAIANO:4|DEMASI ANTONINO INT. 8:3',
-A4: 'RICCI ANGELO:1|MARASCO [B]:5|DEMASI - SCALA B PIANO 2:4|BOVIO:14|POLITI:13|MIRIGLIANI ROSA:10|PORTIERE:3',
-B1: 'AGOSTO VIOLETTA 3° P.:5|SANZI:1|SQUILLACIOTI - VERALDI:3|PILÒ:9|ELIA:2|AVERSA ENRICHETTA:4|DEMASI FRANCESCO:15',
-B2: "BARBUTO:1|D'AGOSTINO:15|RICCELLI:2|AVERSA - GEMELLI:4|MANNO:3|VARANO:9|LUCENTE:5",
-B3: 'COLACINO:15|CIANFLONE:9|MANCUSO:1|MIRIGLIANI RAFFAELE:3|AGOSTO SEMINT.:2|EREDI PUCCIO ANGELA:5|EREDI SPADARO:4',
-B4: 'SELVAGGIO:15|JIRILLO QUINTINO:3|RUSSO:1|PISTOIA FRANCESCO:4|DEMASI INT. 6:5|MARASCO [C]:9|PORTIERE:2' };
+A1: 'TRAPASSO - AVERSA E. [D]:5|PUCCIO MARISA [D]:10|CARTOLANO - LOMBARDI [D]:14|LEONE C. [D]:3|LE PIANE [D]:13|MAZZUCA P. [D]:4|ALESSIO CAVARRETTA [D]:1',
+A2: 'SALERNI [A]:10|SANDULLI A. [D]:1|PRESTA - MONTAGNA [A]:5|ROMITI - MONTILLA [A]:14|SANZI [A]:13|CARTOLANO N. [A]:4|CAMPENNÌ - POLITO [D]:3',
+A3: 'PISTOIA - GEMELLI [B]:13|MILANO N. [D]:14|RICCI - SITÀ [A]:1|AGOSTO_STUDIO [D]:10|JIRILLO LUIGI [B]:5|GRIFFO M. [B]:4|DEMASI A. [A]:3',
+A4: 'RICCI - ALFIERI [B]:1|MARASCO [B]:5|DEMASI M. [B]:4|BOVIO - VIGNANDO [A]:14|ROMANO - GALIANO [B]:13|MIRIGLIANI ROSA [C]:10|PORTIERE:3',
+B1: 'AGOSTO V. [D]:5|SANZI [A]:1|SQUILLACIOTI - VERALDI [C]:3|PILÒ L. [A]:9|ELIA - FASANO [C]:2|AVERSA E. [C]:4|DEMASI - BRUNO [B]:15',
+B2: "BARBUTO - SCAMARDÌ [C]:1|D'AGOSTINO M. [C]:15|RICCELLI - SORRENTINO [C]:2|AVERSA - GEMELLI [C]:4|FILARDO - LACQUANITI [C]:3|VARANO - SEMENTINA [C]:9|GUZZO V. [C]:5",
+B3: 'COLACINO [C]:15|CIANFLONE - CLERICÒ [C]:9|MANCUSO - FAZIO [B]:1|MIRIGLIANI RAF. [A]:3|CANINO R. [D]:2|EREDI PUCCIO A. [B]:5|EREDI SPADARO [B]:4',
+B4: 'SELVAGGIO - TOMASELLI [B]:15|JIRILLO Q. [B]:3|RUSSO [A]:1|PISTOIA F. [B]:4|DEMASI - MARASCIO [A]:5|MARASCO [C]:9|PORTIERE:2' };
 const CYCLE = 'A B3,A B4,B A3,A B1,B A4,B A1,A B2,A B3,B A2,B A3,A B4,B A4,A B1,A B2,B A1,B A2'.split(',').map((x) => x.split(' '));
 const MD = [[9,1,10,8],[10,9,11,15],[11,16,12,23],[12,24,1,31],[2,1,3,9],[3,10,4,15],[4,16,5,23],[5,24,6,30]];
 const GEO = [[1,51,192,-22.0],[2,64,224,-22.0],[3,77,257,-22.0],[4,90,289,-22.0],[5,103,322,-22.0],[8,142,430,-6.0],[9,144,465,0.4],[10,143,608,0.4],[11,187,719,0.4,31.4,30],[12,218,719,0.4,31.4,30],[13,196,673,0.4,31.4,30],[14,228,673,0.4,31.4,30],[15,264,586,0.4],[16,264,551,0.4],[17,265,488,0.4],[18,265,453,0.4],[19,249,359,-22.0],[20,236,326,-22.0],[21,212,268,-22.0],[22,199,235,-22.0],[23,186,203,-22.0],[24,173,171,-22.0],[25,230,173,-22.0],[26,243,206,-22.0],[27,256,238,-22.0],[28,269,271,-22.0],[29,283,303,-22.0],[30,296,336,-22.0],[31,309,368,-22.0],[32,317,411,0.4],[33,317,446,0.4],[34,317,481,0.4],[35,316,544,0.4],[36,316,579,0.4],[37,316,614,0.4]];
@@ -53,7 +53,6 @@ const nextLine = (n, i) => {
   for (let j = i + 2; j < PER.length; j++) { const b = mine(n, PER[j]); if (b.length) return (here.length ? 'Dal ' + d1(nx.start) + ' sei fuori, rientri il ' : 'Rientri il ') + d1(PER[j].start) + ' ' + posto(b); }
   return '';
 };
-const SHORT = { 'TRAPASSO - AVERSA ENRICHETTA': 'Trapasso', 'PUCCIO MARISA': 'Puccio M.', 'CARTOLANO - LOMBARDI': 'Cartolano', 'MAZZUCA PATRIZIA': 'Mazzuca', 'ALESSIO CAVARRETTA': 'Cavarretta', 'ROMITI - MONTILLA': 'Romiti', 'CAMPENNÌ - POLITO': 'Campennì', 'PISTOIA - GEMELLI': 'Pistoia G.', 'RICCI DANTE': 'Ricci D.', 'AGOSTO - PIANO RIALZ.': 'Agosto rialz.', 'JIRILLO LUIGI': 'Jirillo L.', 'DEMASI ANTONINO INT. 8': 'Demasi A.', 'RICCI ANGELO': 'Ricci A.', 'MARASCO [B]': 'Marasco B', 'DEMASI - SCALA B PIANO 2': 'Demasi sc. B', 'MIRIGLIANI ROSA': 'Mirigliani Ro.', 'AGOSTO VIOLETTA 3° P.': 'Agosto V.', 'SQUILLACIOTI - VERALDI': 'Squillacioti', 'AVERSA ENRICHETTA': 'Aversa E.', 'DEMASI FRANCESCO': 'Demasi F.', 'AVERSA - GEMELLI': 'Aversa G.', 'MIRIGLIANI RAFFAELE': 'Mirigliani Ra.', 'AGOSTO SEMINT.': 'Agosto sem.', 'EREDI PUCCIO ANGELA': 'Puccio A.', 'EREDI SPADARO': 'Spadaro', 'JIRILLO QUINTINO': 'Jirillo Q.', 'PISTOIA FRANCESCO': 'Pistoia F.', 'DEMASI INT. 6': 'Demasi int. 6', 'MARASCO [C]': 'Marasco C' };
 const freeze = () => JSON.stringify({ G: GR, S: SG });
 const ORIG = freeze();
 const thaw = (t) => { const x = JSON.parse(t); Object.assign(GR, x.G); Object.assign(SG, x.S); refresh(); };
@@ -64,7 +63,13 @@ const paint = () => { Object.keys(TINT).forEach((k) => { delete TINT[k]; }); let
 paint();
 const quotas = (n) => [...['A', 'B'].map((g) => ({ rows: GR[g], kind: 'Turno', g })), ...Object.keys(SG).map((g) => ({ rows: SG[g], kind: 'Turnetto', g }))].filter((x) => x.rows.some((r) => r[0] === n)).map((x) => ({ ...x, spot: x.rows.find((r) => r[0] === n)[1] }));
 const short = (n) => nice(n);
-const brief = (n) => { if (SHORT[n]) return SHORT[n]; const t = nice(n); if (t.length < 14) return t; const w = t.split(/[ -]+/); return w[0] + (w[1] ? ' ' + w[1][0] + '.' : ''); };
+const scala = (n) => (nice(n).match(/\s*(\[\p{L}\])$/u) || ['', ''])[1];
+const senza = (n) => nice(n).replace(/\s*\[\p{L}\]$/u, '');
+const cogn = (n) => senza(n).split(' - ')[0];
+/* nome breve: il primo cognome, con la scala o per intero solo se serve a distinguerlo */
+const brief = (n) => { const c = cogn(n), pari = NAMES.filter((x) => cogn(x) === c); if (pari.length < 2) return c; return pari.filter((x) => scala(x) === scala(n)).length < 2 && scala(n) ? c + ' ' + scala(n) : nice(n); };
+/* nome su due righe; con piena = true la scala c'e' sempre */
+const righe = (n, piena) => { const b = senza(n), z = scala(n), k = b.indexOf(' - '); let a = b, c = ''; if (k > 0) { a = b.slice(0, k) + ' -'; c = b.slice(k + 3); } else if (b.length > 10 && b.includes(' ')) { const q = b.lastIndexOf(' '); a = b.slice(0, q); c = b.slice(q + 1); } return [a, c ? (piena && z ? c + ' ' + z : c) : z]; };
 const TABS = [['map', 'Mappa', 'M9 4L3 6.500V20l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20'], ['people', 'Condomini', 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c.5-4 3-6 6.500-6s6 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3.200 2.700 3.500 5.500'], ['spots', 'Posti', 'M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01'], ['fav', 'Preferiti', 'M12 3l2.800 5.800 6.200.9-4.500 4.400 1.100 6.300L12 17.400l-5.600 3 1.100-6.300L3 9.700l6.200-.9z'], ['pdf', 'PDF', 'M6 3h8l5 5v13H6zM14 3v5h5M12.500 11.500v6M9.500 15l3 3 3-3']];
 const span = (i, kind) => { let a = i, b = i; if (kind !== 'Turnetto' && !PER[i].free) { while (a > 0 && !PER[a - 1].free && PER[a - 1].m === PER[i].m) a--; while (b < PER.length - 1 && !PER[b + 1].free && PER[b + 1].m === PER[i].m) b++; } return { start: PER[a].start, end: PER[b].end, first: a === i }; };
 const dy = (d) => d1(d) + ' ' + d.getFullYear();
@@ -87,7 +92,7 @@ const paper = (i0) => {
 };
 const board = (set) => ({ cols: set.map((k) => ({ a: D3(PER[k].start) + ' ' + PER[k].start.getFullYear(), z: D3(PER[k].end) + ' ' + PER[k].end.getFullYear() })), rowH: Math.min(8, Math.floor(35400 / NAMES.length) / 100),
   people: NAMES.map((n, i) => ({ n: nice(n), fs: n.length > 23 ? 4.7 : 5.6, bg: i % 2 ? '#ECECEC' : '#FFFFFF', c: set.map((k) => ({ t: nums(mine(n, PER[k])) })) })),
-  spots: GEO.map((g) => g[0]).sort((x, y) => x - y).map((s, i) => ({ s, bg: i % 2 ? '#ECECEC' : '#FFFFFF', c: set.map((k) => { const t = brief(occ(PER[k])[s].n); return { t, fs: t.length > 10 ? 5.3 : 6.1 }; }) })) });
+  spots: GEO.map((g) => g[0]).sort((x, y) => x - y).map((s, i) => ({ s, bg: i % 2 ? '#ECECEC' : '#FFFFFF', c: set.map((k) => { const t = righe(occ(PER[k])[s].n, true); return { a: t[0], b: t[1], fs: Math.max(t[0].length, t[1].length) > 12 ? 4.1 : 4.7 }; }) })) });
 const outAll = (p) => (p.free ? 'nessuno' : NAMES.filter((n) => !mine(n, p).length).map(brief).join(', '));
 const K = 'parcheggi-chimirri-';
 const rd = (k, d) => { try { const x = JSON.parse(localStorage.getItem(K + k)); return x === null ? d : x; } catch (e) { return d; } };
@@ -110,7 +115,7 @@ class Component extends DCLogic {
   saveQuota() {
     const e = this.state.edit, old = e.id, name = e.name.trim().replace(/\s+/g, ' ').toUpperCase();
     if (!name) { this.setState({ edit: { ...e, err: 'Scrivi un nome.' } }); return; }
-    if (name.length > 28) { this.setState({ edit: { ...e, err: 'Nome troppo lungo: massimo 28 caratteri.' } }); return; }
+    if (name.length > 32) { this.setState({ edit: { ...e, err: 'Nome troppo lungo: massimo 32 caratteri.' } }); return; }
     if (this.state.busy) return; const prima = freeze();
     if (name !== old && NAMES.includes(name)) { this.setState({ edit: { ...e, err: 'Questo nome c’è già. Aggiungi qualcosa per distinguerlo, per esempio “int. 5”.' } }); return; }
     quotas(old).forEach((x) => { const to = e.spots[x.kind + x.g]; if (to && to !== x.spot) { const mineR = x.rows.find((r) => r[0] === old), other = x.rows.find((r) => r[1] === to); if (other) other[1] = x.spot; mineR[1] = to; } });
@@ -138,6 +143,9 @@ class Component extends DCLogic {
   renderVals() {
     const st = this.state, me = st.me, p = PER[st.i], o = occ(p), now = st.i === CUR;
     const left = Math.round((PER[CUR].end - TODAY) / 864e5) + 1;
+    const both = st.vw >= 680 && st.vw > st.vh * 1.15, grid = st.view === 'grid' && !both;
+    const picW = both ? Math.round(Math.min(st.vw - 370, 680 * st.vh / 718)) : st.vw;
+    const gw = both ? st.vw - picW : st.vw, cw = (gw - 32) / 5, ch = (st.vh - 30) / 7, alta = ch >= 62;
     const spots = GEO.map(([n, x, y, a, w, h]) => {
       const c = o[n], m = c && c.n === me, k = (c && c.n === st.hi) || n === st.pick;
       const fv = st.fav && c && st.stars.includes(c.n), tone = k ? '#FFFFFF' : m ? '#17407A' : fv ? '#FFC800' : null;
@@ -145,7 +153,7 @@ class Component extends DCLogic {
       return { n, x, y, a, back: -a, w: w || 30, h: h || 35, c, tone,
         px: x + 75, py: y + 10, label: tone ? n : '', fs: 30, bg: tone || 'transparent', z: k ? 4 : m || fv ? 3 : 1, fv, glow: k ? '0 0 0 4px #17407A' : m ? '0 0 0 3px #FFFFFF' : fv ? '0 0 0 2px #14233B' : 'none', numFg: k ? (c ? TINT[c.n] : '#14233B') : fv && !m ? '#14233B' : '#FFFFFF',
         tint: c ? TINT[c.n] : '#5A697E', tap: () => this.pick(n),
-        cell: () => (this.wide ? this.pick(n) : this.setState({ sheet: { spot: n } })), cellBd: k || m ? '3px solid #14233B' : fv ? '4px solid #FFC800' : '1px solid #C3CEDA', cellIn: 'none', brief: c ? brief(c.n) : 'Libero',
+        cell: () => (this.wide ? this.pick(n) : this.setState({ sheet: { spot: n } })), cellBd: k || m ? '3px solid #14233B' : fv ? '4px solid #FFC800' : '1px solid #C3CEDA', cellIn: 'none', l1: !c ? 'Libero' : alta ? righe(c.n)[0] : brief(c.n), l2: c && alta ? righe(c.n)[1] : '',
         who: c ? nice(c.n) + (m ? ' (tu)' : '') : p.free ? 'Libero per tutti' : 'Non assegnato', kind: c ? c.k : '', others: rest.length ? 'Altri turni: ' + rest.join(', ') : 'Sempre suo',
         aria: 'Posto ' + n + ', ' + (c ? nice(c.n) + ', ' + c.k : 'libero'), open: () => this.setState({ sheet: { spot: n } }) };
     });
@@ -153,9 +161,6 @@ class Component extends DCLogic {
     const q = st.q.trim().toLowerCase();
     const pl = st.tab === 'fav' ? NAMES.filter((n) => st.stars.includes(n)) : NAMES.filter((n) => !q || (/^\d+$/.test(q) ? ALL.some((r) => r[0] === n && r[1] === +q) : n.toLowerCase().includes(q)));
     const mineA = me ? mine(me, p) : [];
-    const both = st.vw >= 680 && st.vw > st.vh * 1.15, grid = st.view === 'grid' && !both;
-    const picW = both ? Math.round(Math.min(st.vw - 370, 680 * st.vh / 718)) : st.vw;
-    const gw = both ? st.vw - picW : st.vw, cw = (gw - 32) / 5, ch = (st.vh - 30) / 7;
     const setI = (i) => this.setState({ i: Math.max(0, Math.min(PER.length - 1, i)), day: null });
     const ms = Math.min(picW / 400, st.vh / 718);
     const ed = st.edit, fav = st.fav, inside = spots.filter((s) => s.fv), outN = p.free ? [] : st.stars.filter((n) => !mine(n, p).length);
@@ -179,7 +184,7 @@ class Component extends DCLogic {
       scroller: this.scroller, mapBox: this.mapBox, pvBox: this.pvBox, ms, mx: Math.round(picW / 2 - (202 + 75) * ms - Math.max(0, Math.min(90, (picW - 400 * ms) / 2 - 4))), my: Math.round(st.vh / 2 - (383 + 10) * ms), notMap: st.tab !== 'map', hint: !st.pick && !fav, showGrid: st.tab === 'map' && (grid || both), showPic: st.tab === 'map' && !grid, isPic: st.tab === 'map' && !grid, isGrid: st.tab === 'map' && grid,
       picBg: st.tab === 'map' && !grid ? '#17407A' : 'transparent', picFg: st.tab === 'map' && !grid ? '#FFFFFF' : '#46556B', gridBg: st.tab === 'map' && grid ? '#17407A' : 'transparent', gridFg: st.tab === 'map' && grid ? '#FFFFFF' : '#46556B',
       setPic: () => { this.go({ tab: 'map', view: 'map' }); }, setGrid: () => { this.go({ tab: 'map', view: 'grid', pick: null }); },
-      cellNum: Math.round(Math.max(18, Math.min(50, ch * .48, cw * .56))), cellName: Math.round(Math.max(12, Math.min(23, cw * .215, ch * .32)) * 10) / 10, spots, toast: st.toast, sheet: !!st.sheet, close: () => this.setState({ sheet: null }),
+      cellNum: Math.round(alta ? Math.max(18, Math.min(46, ch * .4, cw * .5)) : Math.max(18, Math.min(50, ch * .48, cw * .56))), cellName: Math.round((alta ? Math.max(11.5, Math.min(21, cw * .183, ch * .2)) : Math.max(11.5, Math.min(23, cw * .165, ch * .32))) * 10) / 10, spots, toast: st.toast, sheet: !!st.sheet, close: () => this.setState({ sheet: null }),
       notNow: !now, goToday: () => setI(CUR), prev: () => setI(st.i - 1), next: () => setI(st.i + 1),
       range: rg(p), rangeNote: now ? (left === 1 ? 'In corso, cambia domani' : 'In corso, altri ' + left + ' giorni') : p.free ? 'Parcheggio libero' : st.i === CUR + 1 ? 'Prossimo turno' : st.i < CUR ? 'Turno passato' : 'Turno futuro',
       date: st.day || iso(now ? TODAY : p.start),
