@@ -9,11 +9,11 @@ export const creaPdf = async (box) => {
   const pages = [...box.querySelectorAll('.pg')], fonts = await carica(); await document.fonts.ready;
   await Promise.all([...box.querySelectorAll('.pg img')].map((i) => (i.complete ? 0 : new Promise((k) => { i.onload = i.onerror = k; }))));
   if (!pages.length || !box.isConnected) throw new Error('chiuso');
-  const doc = new window.jspdf.jsPDF({ unit: 'pt', format: pages[0].dataset.f, orientation: 'landscape', compress: true, putOnlyUsedFonts: true });
+  const doc = new window.jspdf.jsPDF({ unit: 'pt', format: pages[0].dataset.f, orientation: pages[0].dataset.o, compress: true, putOnlyUsedFonts: true });
   FONT.forEach((f, i) => { doc.addFileToVFS(f[1], fonts[i]); doc.addFont(f[1], f[0], 'normal'); });
   doc.setProperties({ title: 'Turnazione parcheggi, Via B. Chimirri 27' });
   pages.forEach((pg, n) => {
-    if (n) doc.addPage(pg.dataset.f, 'landscape');
+    if (n) doc.addPage(pg.dataset.f, pg.dataset.o);
     const R = pg.getBoundingClientRect(), W = doc.internal.pageSize.getWidth(), k = W / R.width, kf = W / pg.offsetWidth, X = (x) => (x - R.left) * k, Y = (y) => (y - R.top) * k;
     const box4 = (x, y, w, h, c) => { if (w > 0 && h > 0 && c) { doc.setFillColor(c[0], c[1], c[2]); doc.rect(x, y, w, h, 'F'); } };
     const testo = (range, cs) => {
