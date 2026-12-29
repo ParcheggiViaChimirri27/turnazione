@@ -71,6 +71,10 @@ const cogn = (n) => senza(n).split(' - ')[0];
 const brief = (n) => { const c = cogn(n), pari = NAMES.filter((x) => cogn(x) === c); if (pari.length < 2) return c; return pari.filter((x) => scala(x) === scala(n)).length < 2 && scala(n) ? c + ' ' + scala(n) : nice(n); };
 /* nome su due righe; con piena = true la scala c'e' sempre */
 const righe = (n, piena) => { const b = senza(n), z = scala(n), k = b.indexOf(' - '); let a = b, c = ''; if (k > 0) { a = b.slice(0, k) + ' -'; c = b.slice(k + 3); } else if (b.length > 10 && b.includes(' ')) { const q = b.lastIndexOf(' '); a = b.slice(0, q); c = b.slice(q + 1); } return [a, c ? (piena && z ? c + ' ' + z : c) : z]; };
+/* nelle stampe: un blocco per scala, dentro in ordine alfabetico; chi non ha scala va in fondo */
+const perScala = (a, nome) => { const m = {}; a.forEach((x) => { const z = scala(nome(x)).slice(1, 2).toUpperCase(); (m[z] = m[z] || []).push(x); }); return Object.keys(m).sort((x, y) => (!x) - (!y) || x.localeCompare(y, 'it')).map((z) => ({ z, l: m[z].sort((x, y) => senza(nome(x)).localeCompare(senza(nome(y)), 'it')) })); };
+/* omonimi in scale diverse: sulla mappa stampata si scrive anche la scala */
+const omonimo = (n) => scala(n) && NAMES.some((x) => x !== n && senza(x) === senza(n));
 const TABS = [['map', 'Mappa', 'M9 4L3 6.500V20l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20'], ['people', 'Condomini', 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c.5-4 3-6 6.500-6s6 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3.200 2.700 3.500 5.500'], ['spots', 'Posti', 'M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01'], ['fav', 'Preferiti', 'M12 3l2.800 5.800 6.200.9-4.500 4.400 1.100 6.300L12 17.400l-5.600 3 1.100-6.300L3 9.700l6.200-.9z'], ['pdf', 'PDF', 'M6 3h8l5 5v13H6zM14 3v5h5M12.500 11.500v6M9.500 15l3 3 3-3']];
 const span = (i, kind) => { let a = i, b = i; if (kind !== 'Turnetto' && !PER[i].free) { while (a > 0 && !PER[a - 1].free && PER[a - 1].m === PER[i].m) a--; while (b < PER.length - 1 && !PER[b + 1].free && PER[b + 1].m === PER[i].m) b++; } return { start: PER[a].start, end: PER[b].end, first: a === i }; };
 const dy = (d) => d1(d) + ' ' + d.getFullYear();
@@ -83,17 +87,26 @@ const DY = (a, b) => { const y = a.getFullYear() !== b.getFullYear(); return D3(
 const D3 = (d) => (d.getDate() === 1 ? '1°' : d.getDate()) + ' ' + MON[d.getMonth()].toUpperCase();
 const fit = (n) => (n.length > 27 ? 20 : 23);
 const YEARSET = (i) => { let a = i; const o = []; while (a > 0 && !(PER[a].start.getMonth() === 11)) a--; for (let k = a; o.length < 8 && k < PER.length; k++) if (!PER[k].free) o.push(k); return o; };
-const paper = (i0) => {
-  const i = PER[i0].free ? i0 + 1 : i0, p = PER[i], T = span(i, 'Turno'), set = YEARSET(i), at = set.indexOf(i), dark = at % 2 === 0, by = (x, y) => x[0].localeCompare(y[0], 'it');
-  const row = (r) => ({ name: nice(r[0]), s: r[1], fs: fit(r[0]) }), al = (x) => (x.start.getDate() === 1 ? 'dal 1° ' + LONG[x.start.getMonth()] : 'dal ' + dl(x.start)) + (x.start.getFullYear() !== x.end.getFullYear() ? ' ' + x.start.getFullYear() : '') + (x.end.getDate() === 8 ? ' all’' : ' al ') + dl(x.end) + ' ' + x.end.getFullYear();
-  return { hdBg: dark ? '#000000' : '#FFFFFF', hdFg: dark ? '#FFFFFF' : '#000000', big: DY(p.start, p.end),
-    strip: set.map((k) => ({ t: D3(PER[k].start) + ' ' + PER[k].start.getFullYear(), bg: k === i ? '#000000' : '#FFFFFF', fg: k === i ? '#FFFFFF' : k < i ? '#8A8A8A' : '#000000' })),
-    d1: al(T), d2: al(p),
-    main: [...GR[p.m]].sort(by).map(row), small: [...SG[p.s]].sort(by).map(row), out: NAMES.filter((n) => !mine(n, p).length).map(brief).join(', ') };
+/* ---- foglio A3: a sinistra Turno e Turnetto divisi per scala, a destra la mappa con i nomi ---- */
+const LT = {"A":60,"B":60,"C":65,"D":65,"E":54,"F":52,"G":66,"H":67,"I":28,"J":28,"K":63,"L":49,"M":80,"N":67,"O":66,"P":57,"Q":66,"R":62,"S":57,"T":55,"U":66,"V":62,"W":89,"X":59,"Y":58,"Z":56,"À":60,"È":54,"É":54,"Ì":28,"Ò":66,"Ù":66,"0":60,"1":50,"2":56,"3":57,"4":59,"5":56,"6":60,"7":56,"8":60,"9":60," ":20,".":28,"-":48,"_":55,"'":22};
+const LC = {"A":43,"B":42,"C":45,"D":45,"E":38,"F":37,"G":45,"H":46,"I":20,"J":20,"K":43,"L":34,"M":55,"N":46,"O":45,"P":40,"Q":45,"R":43,"S":39,"T":38,"U":45,"V":43,"W":61,"X":42,"Y":42,"Z":38,"À":43,"È":38,"É":38,"Ì":20,"Ò":45,"Ù":45,"0":42,"1":35,"2":38,"3":39,"4":42,"5":39,"6":41,"7":38,"8":42,"9":41," ":13,".":22,"-":33,"_":36,"'":17};
+/* corpo in mm perche' il testo stia nella larghezza data */
+const corpo = (t, tab, largo, max) => Math.min(max, Math.floor(largo / ([...t].reduce((a, c) => a + (tab[c] || 70), 0) / 100) * 100) / 100);
+const PX = {"1":[214.31,51.84],"2":[219.62,66.6],"3":[224.94,81.36],"4":[230.25,96.12],"5":[235.57,110.89],"8":[248.14,153.64],"9":[248.14,168.4],"10":[248.14,212.69],"11":[248.14,271.73],"12":[277.66,271.73],"13":[255.26,253.41],"14":[284.79,253.41],"15":[314.31,219.3],"16":[314.31,204.54],"17":[314.31,180.62],"18":[314.31,165.86],"19":[311.28,131.75],"20":[305.97,116.99],"21":[295.89,89.0],"22":[290.58,74.24],"23":[285.26,59.48],"24":[279.95,44.72],"25":[321.69,44.72],"26":[327.0,59.48],"27":[332.32,74.24],"28":[337.63,89.0],"29":[342.94,103.76],"30":[348.26,118.52],"31":[353.57,133.28],"32":[356.05,150.59],"33":[356.05,165.35],"34":[356.05,180.11],"35":[356.05,202.51],"36":[356.05,217.27],"37":[356.05,232.03]};
+/* un colore per foglio, a giro: bianco, grigio, nero */
+const TEMI = [['#FFFFFF', '#000000'], ['#707070', '#FFFFFF'], ['#000000', '#FFFFFF']];
+const suMappa = (n) => { const b = senza(n).toUpperCase().replace(/_/g, ' '); if (omonimo(n)) return [b, 'SCALA ' + scala(n).slice(1, 2).toUpperCase()]; if (b.includes(' - ')) { const k = b.indexOf(' - '); return [b.slice(0, k), b.slice(k + 3)]; } if (b.length < 12 || !b.includes(' ')) return [b]; const m = b.match(/^(.*?)\s+(\S+(?:\s+\S{1,4}\.)?)$/); return m ? [m[1], m[2]] : [b]; };
+const foglio = (i) => {
+  const p = PER[i], T = span(i, 'Turno'), set = YEARSET(i), [bg, fg] = TEMI[set.indexOf(i) % 3], chiaro = bg === '#FFFFFF';
+  const y2 = (x) => (x.start.getFullYear() !== x.end.getFullYear() ? ' ' + x.start.getFullYear() : ''), da = (x) => 'dal ' + dl(x.start) + y2(x), al = (x) => ([8, 11].includes(x.end.getDate()) ? 'all’' : 'al ') + dl(x.end) + ' ' + x.end.getFullYear();
+  const gT = perScala(GR[p.m], (r) => r[0]), gS = perScala(SG[p.s], (r) => r[0]), conta = (g) => g.reduce((n, x) => n + x.l.length, 0), alto = (g, h) => conta(g) * h + g.length * 1 + (g.length - 1) * 2.2;
+  const rh = Math.min(7.78, Math.floor((226.8 - gT.length - (gT.length - 1) * 2.2) / conta(gT) * 100) / 100), blocchi = (g) => g.map((x, i) => ({ z: x.z, bg: x.z ? '#E2E2E2' : '#FFFFFF', zf: x.l.length < 2 ? 6 : 8.5, m: i ? 2.2 : -.5, h: x.l.length * rh + 1, p: x.l.map((r, j) => { const n = senza(r[0]).toUpperCase(); return { n, s: r[1], bt: (j ? '.3mm' : '0') + ' solid #000000', fs: corpo(n, LT, 62, 5.4) }; }) }));
+  const y0 = 34 + 26.5, fine = y0 + alto(gT, rh), y = y0 + alto(gS, rh) + 2.2, h = (fine - y - 2.2) / 2, o = occ(p), tu = new Set(SG[p.s].map((r) => r[1]));
+  return { bg, fg, rh, big: (dl(p.start) + y2(p) + ' – ' + dl(p.end) + ' ' + p.end.getFullYear()).toUpperCase(),
+    tab: [{ x: 10, t: 'TURNO', q: da(T) + ' ' + al(T), g: blocchi(gT) }, { x: 106, t: 'TURNETTO', q: da(p) + ' ' + al(p), g: blocchi(gS) }],
+    box: [{ y, h, t: 'TURNO', a: da(T).toUpperCase(), b: al(T).toUpperCase(), bg: '#FFFFFF', fg: '#000000', bd: .5, n: T.first ? 'cambia con questo foglio' : 'uguale al foglio precedente' }, { y: y + h + 2.2, h, t: 'TURNETTO', a: da(p).toUpperCase(), b: al(p).toUpperCase(), bg, fg, bd: chiaro ? 1.3 : .5, n: 'cambia con questo foglio' }],
+    posti: Object.keys(PX).map(Number).filter((s) => o[s]).sort((a, b) => tu.has(a) - tu.has(b)).map((s) => { const r = suMappa(o[s].n), t = tu.has(s); return { s, x: PX[s][0], y: PX[s][1], r, fs: Math.min(...r.map((q) => corpo(q, LC, 18.4, 5))), bg: t ? bg : '#FFFFFF', fg: t ? fg : '#000000', bd: t ? (chiaro ? '1.1mm solid #000000' : '.45mm solid ' + (bg === '#000000' ? '#FFFFFF' : '#000000')) : '.45mm solid #000000' }; }) };
 };
-const board = (set) => ({ cols: set.map((k) => ({ a: D3(PER[k].start) + ' ' + PER[k].start.getFullYear(), z: D3(PER[k].end) + ' ' + PER[k].end.getFullYear() })), rowH: Math.min(8, Math.floor(35400 / NAMES.length) / 100),
-  people: NAMES.map((n, i) => ({ n: nice(n), fs: n.length > 23 ? 4.7 : 5.6, bg: i % 2 ? '#ECECEC' : '#FFFFFF', c: set.map((k) => ({ t: nums(mine(n, PER[k])) })) })),
-  spots: GEO.map((g) => g[0]).sort((x, y) => x - y).map((s, i) => ({ s, bg: i % 2 ? '#ECECEC' : '#FFFFFF', c: set.map((k) => { const t = righe(occ(PER[k])[s].n, true); return { a: t[0], b: t[1], fs: Math.max(t[0].length, t[1].length) > 12 ? 4.1 : 4.7 }; }) })) });
 const outAll = (p) => (p.free ? 'nessuno' : NAMES.filter((n) => !mine(n, p).length).map(brief).join(', '));
 const K = 'parcheggi-chimirri-';
 const rd = (k, d) => { try { const x = JSON.parse(localStorage.getItem(K + k)); return x === null ? d : x; } catch (e) { return d; } };
@@ -114,7 +127,7 @@ class Component extends DCLogic {
   say(t) { clearTimeout(this.tm); this.setState({ toast: t }); this.tm = setTimeout(() => this.setState({ toast: '' }), 3200); }
   pick(n) { this.setState({ pick: this.state.pick === n ? null : n, hi: null }); }
   saveQuota() {
-    const e = this.state.edit, old = e.id, name = e.name.trim().replace(/\s+/g, ' ').toUpperCase();
+    const e = this.state.edit, old = e.id, scritto = e.name.trim().replace(/\s+/g, ' ').toUpperCase(), name = scritto && !scala(scritto) && scala(old) ? scritto + ' ' + scala(old) : scritto;
     if (!name) { this.setState({ edit: { ...e, err: 'Scrivi un nome.' } }); return; }
     if (name.length > 32) { this.setState({ edit: { ...e, err: 'Nome troppo lungo: massimo 32 caratteri.' } }); return; }
     if (this.state.busy) return; const prima = freeze();
@@ -129,16 +142,14 @@ class Component extends DCLogic {
   flip(k, key, n) { if (!this.state[k].includes(n) && this.state[k].length >= 8) { this.say('Massimo 8 preferiti. Togline uno per aggiungere questo.'); return; } const a = this.state[k], b = a.includes(n) ? a.filter((x) => x !== n) : [...a, n]; wr(key, b); this.setState({ [k]: b }); }
   pdfVals(p) {
     const st = this.state, base = p.free ? st.i + 1 : st.i, on = st.tab === 'pdf' || !!st.pdf;
-    if (!on) return { pvOn: false, tiles: [], boards: [], pvA4: [], pvN: [], pvS: [], pvM: [] };
+    if (!on) return { pvOn: false, tiles: [], pvF: [] };
     const set = YEARSET(base), a = PER[set[0]].start, z = PER[set[set.length - 1]].end, d = st.pdf, Z = [1, 1.5, 2.2, 3.2, 4.5], q = Z[st.zoom], w = (st.pvw || st.vw) - 16;
-    const jump = (k) => () => { const n = base + 9 * k; if (n >= 0 && n + 8 < PER.length) this.setState({ i: n, day: null }); else this.say('Anno troppo lontano.'); }, open = (pdf) => () => this.setState({ pdf, zoom: 0 }), S4 = Math.min(w / 595, 1.35) * q, S3 = Math.min(w / 1122.5, .95) * q, n = d ? d.p.length : 0, T = { n: 'Dove parcheggio?', s: 'Di chi è questo posto?', m: 'Mappa dei posti' }, B = d && d.k === 'a3' ? [board(set)] : [], has = (k) => (d && d.k === 'a3' && d.p.includes(k) ? B : []);
+    const jump = (k) => () => { const n = base + 9 * k; if (n >= 0 && n + 8 < PER.length) this.setState({ i: n, day: null }); else this.say('Anno troppo lontano.'); }, open = (pdf) => () => this.setState({ pdf, zoom: 0 }), S3 = Math.min(w / 1587.4, .75) * q, n = d ? d.p.length : 0;
     return { yrTitle: 'Turni del ' + z.getFullYear(), yrSub: 'dal ' + dy(a) + ' al ' + dy(z), yrPrev: jump(-1), yrNext: jump(1),
-      tiles: set.map((k, i) => ({ a: D3(PER[k].start), z: D3(PER[k].end), aria: 'Apri il foglio ' + rg(PER[k]), bg: i % 2 ? '#FFFFFF' : '#000000', fg: i % 2 ? '#000000' : '#FFFFFF', bd: k === base ? '#17407A' : '#9AA7B6', open: open({ k: 'a4', p: [k] }) })),
-      boards: ['n', 's', 'm'].map((k) => ({ t: T[k], pat: k === 'm' ? 'linear-gradient(110deg, #FFFFFF 38%, #C3CCD7 38% 62%, #FFFFFF 62%)' : 'repeating-linear-gradient(90deg, transparent 0 13px, #C3CCD7 13px 14px), repeating-linear-gradient(180deg, #FFFFFF 0 6px, #C3CCD7 6px 7px)', open: open({ k: 'a3', p: [k] }) })),
-      openA4: open({ k: 'a4', p: set }), openA3: open({ k: 'a3', p: ['n', 's', 'm'] }), pvOn: !!d, pvClose: () => this.setState({ pdf: null }), pvIn: () => this.zoomTo(st.zoom + 1), pvOut: () => this.zoomTo(st.zoom - 1),
-      pvTitle: !d ? '' : d.k === 'a4' ? 'Portoni, A4' : 'Portineria, A3', pvSub: !d ? '' : n > 1 ? n + ' pagine, turni del ' + z.getFullYear() : d.k === 'a4' ? rg(PER[d.p[0]]) : T[d.p[0]],
-      pvA4: d && d.k === 'a4' ? d.p.map(paper) : [], pvN: has('n'), pvS: has('s'), pvM: has('m'),
-      a4S: S4, a4W: Math.round(595 * S4), a4H: Math.round(842 * S4), a3S: S3, a3W: Math.round(1122.5 * S3), a3H: Math.round(1587.4 * S3) };
+      tiles: set.map((k, i) => ({ a: D3(PER[k].start), z: D3(PER[k].end), aria: 'Apri il foglio ' + rg(PER[k]), bg: TEMI[i % 3][0], fg: TEMI[i % 3][1], bd: k === base ? '#17407A' : '#9AA7B6', open: open({ k: 'a3', p: [k] }) })),
+      openA3: open({ k: 'a3', p: set }), pvOn: !!d, pvClose: () => this.setState({ pdf: null }), pvIn: () => this.zoomTo(st.zoom + 1), pvOut: () => this.zoomTo(st.zoom - 1),
+      pvTitle: d ? 'Foglio A3' : '', pvSub: !d ? '' : n > 1 ? n + ' fogli, turni del ' + z.getFullYear() : rg(PER[d.p[0]]), pvF: d ? d.p.map(foglio) : [],
+      a3S: S3, a3W: Math.round(1587.4 * S3), a3H: Math.round(1122.5 * S3) };
   }
   zoomTo(z) { const o = this.state.zoom, n = Math.max(0, Math.min(4, z)); if (n === o) return; const e = this.pv, Z = [1, 1.5, 2.2, 3.2, 4.5], f = Z[n] / Z[o]; const cx = e ? (e.scrollLeft + e.clientWidth / 2) * f : 0, y = e ? e.scrollTop * f : 0; this.setState({ zoom: n }); setTimeout(() => { if (e) { e.scrollLeft = cx - e.clientWidth / 2; e.scrollTop = y; } }, 30); }
   renderVals() {
@@ -278,7 +289,7 @@ class App extends Component {
     if (!s.pdf && prev.pdf) { this.file = null; }
   }
   prepara() { if (!this.file) { const d = this.state.pdf; this.file = creaPdf(this.pv).catch((e) => { this.file = null; throw e; }); this.nome = this.titolo(d); } return this.file; }
-  titolo(d) { const y = PER[d.k === 'a4' ? d.p[d.p.length - 1] : YEARSET(PER[this.state.i].free ? this.state.i + 1 : this.state.i)[7]].end.getFullYear(); return (d.k === 'a4' ? (d.p.length > 1 ? 'Parcheggi portoni ' + y : 'Parcheggi portoni ' + rg(PER[d.p[0]]).replace(/°/g, '').replace('–', '-')) : 'Parcheggi portineria ' + y) + '.pdf'; }
+  titolo(d) { return (d.p.length > 1 ? 'Parcheggi fogli A3 ' + PER[d.p[d.p.length - 1]].end.getFullYear() : 'Parcheggi ' + rg(PER[d.p[0]]).replace(/°/g, '').replace('–', '-')) + '.pdf'; }
   async conPdf(f) { this.setState({ pvBusy: true }); try { const b = await this.prepara(); await f(b, this.nome); } catch (e) { if (!e || e.name !== 'AbortError') this.say('Non riesco a preparare il PDF. Riprova.'); } this.setState({ pvBusy: false }); }
   scarica(b, n) { const a = document.createElement('a'), u = URL.createObjectURL(b); a.href = u; a.download = n; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
   stampa() { return this.conPdf((b, n) => { if (INVIA) return navigator.share({ files: [new File([b], n, { type: 'application/pdf' })] }); if (iOS || tocco) return this.scarica(b, n); const u = URL.createObjectURL(b), f = document.createElement('iframe'); if (this.fr) this.fr.remove(); this.fr = f; f.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0'; f.onload = () => { setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { window.open(u, '_blank'); } }, 200); }; f.src = u; document.body.appendChild(f); }); }
