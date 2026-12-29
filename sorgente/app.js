@@ -2,6 +2,7 @@ import { h, render, Component as Base } from 'preact';
 import { vista } from './vista.js';
 import { creaPdf } from './pdf.js';
 import * as Rete from './rete.js';
+import { converti, segna } from './nomi.js';
 import { anima, ferma, meteo, stagione } from './cielo.js';
 class DCLogic extends Base { render() { return vista(this.renderVals()); } }
 const A = 'TRAPASSO - AVERSA E. [D]:34|PUCCIO MARISA [D]:35|CARTOLANO - LOMBARDI [D]:17|LEONE C. [D]:30|LE PIANE [D]:37|MAZZUCA P. [D]:31|ALESSIO CAVARRETTA [D]:33|SALERNI [A]:12|SANDULLI A. [D]:11|PRESTA - MONTAGNA [A]:18|ROMITI - MONTILLA [A]:19|SANZI [A]:36|CARTOLANO N. [A]:14|CAMPENNÌ - POLITO [D]:20|PISTOIA - GEMELLI [B]:13|MILANO N. [D]:29|RICCI - SITÀ [A]:32|AGOSTO_STUDIO [D]:28|JIRILLO LUIGI [B]:21|GRIFFO M. [B]:22|DEMASI A. [A]:27|RICCI - ALFIERI [B]:8|MARASCO [B]:26|DEMASI M. [B]:25|BOVIO - VIGNANDO [A]:10|ROMANO - GALIANO [B]:23|MIRIGLIANI ROSA [C]:24|CATRAMBONE [A]:16';
@@ -241,7 +242,7 @@ const aggiorna = async () => {
   let b = null; try { const r = await fetch('data.json', { cache: 'no-cache' }); if (r.ok) { const d = await r.json(), t = JSON.stringify({ G: { A: d.groupA, B: d.groupB }, S: d.smallGroups }); if (valido(t)) b = t; } } catch (e) {}
   if (occupato || (app && app.state.edit)) return;
   if (!Rete.attiva) { const k = rd('dati', null); if (b) { const own = k && k.b === b && valido(k.j) ? k.j : b; base = b; applica(own); } return; }
-  try { const r = await Rete.leggi(); if (occupato || (app && app.state.edit)) return; if (b) base = b; if (r) applica(r); else if (b) applica(b); } catch (e) {}
+  try { const r = await Rete.leggi(); if (occupato || (app && app.state.edit)) return; if (b) base = b; if (r) applica(converti(r)); else if (b) applica(b); } catch (e) {}
 };
 
 const iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -287,7 +288,7 @@ class App extends Component {
     if (r === 'ok') { await aggiorna(); if (document.hidden) { this.setState({ busy: false }); return; } this.setState({ busy: false }); this.go({ ok: true, pw: '', eye: false, pwErr: false }); } else this.setState({ busy: false, pwErr: r });
   }
   async registra(prima, fine, errore) {
-    occupato = true; this.setState({ busy: true }); const r = await Rete.salva(freeze()); occupato = false;
+    occupato = true; this.setState({ busy: true }); const r = await Rete.salva(segna(freeze())); occupato = false;
     if (r === 'ok') { ricorda(); this.setState({ busy: false }); fine(); return; }
     thaw(prima); this.setState({ busy: false }); errore(r === 'cambiato' ? 'Qualcun altro ha appena cambiato i nomi. Esci, rientra e riprova.' : r === 'accesso' ? 'Accesso scaduto. Torna indietro e riscrivi la parola d’ordine.' : 'Non salvato: controlla la connessione e riprova.'); if (r === 'accesso') this.setState({ ok: false });
   }
