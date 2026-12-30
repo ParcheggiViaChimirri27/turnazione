@@ -301,16 +301,22 @@ class App extends Component {
   }
   /* cortile in 3D: una pagina a parte (3d.html) sopra l'app, si carica solo quando serve; nomi e turni glieli passa l'app */
   cortile(apri) {
-    if (this.f3) { this.f3.remove(); this.f3 = null; removeEventListener('message', this.m3); }
+    if (this.f3) { this.q3.remove(); this.f3 = this.q3 = null; removeEventListener('message', this.m3); }
     if (!apri) return;
-    const f = this.f3 = document.createElement('iframe'); f.title = 'Cortile in 3D'; f.src = '3d.html'; f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;background:#CFE3F2';
+    /* il riquadro resta sotto l'orologio e sopra la barra dell'iPhone: li' sotto i tocchi non arrivano. La X sta nell'app, cosi' chiude sempre */
+    const q = this.q3 = document.createElement('div'), f = this.f3 = document.createElement('iframe'), x = document.createElement('button');
+    q.style.cssText = 'position:fixed;inset:0;z-index:50;background:#FFFFFF;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+    f.title = 'Cortile in 3D'; f.src = '3d.html'; f.style.cssText = 'width:100%;height:100%;border:0;display:block;background:#CFE3F2';
+    x.type = 'button'; x.setAttribute('aria-label', 'Chiudi il 3D'); x.style.cssText = 'position:absolute;left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));width:56px;height:56px;padding:0;border:0;border-radius:16px;background:#FFFFFF;color:#14233B;box-shadow:0 2px 10px rgba(0,0,0,.3);display:grid;place-items:center;z-index:2';
+    x.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+    x.onclick = () => { this.cortile(false); this.setState({ tre: false }); };
     this.m3 = (e) => {
       if (!this.f3 || e.source !== this.f3.contentWindow || !e.data) return; const d = e.data;
       if (d.tre === 'pronto') { const da = Math.max(0, Math.min(this.state.i, PER.length - 9) - 9), per = PER.slice(da, da + 27).map((p) => { const o = occ(p), x = {}; Object.keys(o).forEach((n) => { x[n] = [o[n].n, o[n].k === 'Turnetto' ? 1 : 0]; }); return [rg(p), x]; }); this.da3 = da; e.source.postMessage({ tre: 'dati', per, i: this.state.i - da }, '*'); }
       else if (d.tre === 'turno' && Number.isInteger(d.i)) this.setState({ i: Math.max(0, Math.min(PER.length - 1, this.da3 + d.i)), day: null, pick: null });
       else if (d.tre === 'chiudi') this.setState({ tre: false });
     };
-    addEventListener('message', this.m3); document.body.appendChild(f); f.addEventListener('load', () => f.focus());
+    addEventListener('message', this.m3); q.appendChild(f); q.appendChild(x); document.body.appendChild(q); f.addEventListener('load', () => f.focus());
   }
   prepara() { if (!this.file) { const d = this.state.pdf; this.file = creaPdf(this.pv).catch((e) => { this.file = null; throw e; }); this.nome = this.titolo(d); } return this.file; }
   titolo(d) { const s = this.state.i; if (d.k === 'anno') return 'Parcheggi portineria ' + PER[YEARSET(PER[s].free ? s + 1 : s)[7]].end.getFullYear() + '.pdf'; return (d.p.length > 1 ? 'Parcheggi fogli A3 ' + PER[d.p[d.p.length - 1]].end.getFullYear() : 'Parcheggi ' + rg(PER[d.p[0]]).replace(/°/g, '').replace('–', '-')) + '.pdf'; }
