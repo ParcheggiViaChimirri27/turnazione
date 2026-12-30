@@ -193,7 +193,7 @@ function costruisci(IM){
   {const g=gr.A,w=W(399.2,0).x,z=y=>W(0,y).z,E=Math.PI/2;
    box(mArancio,w,1.65,z(807),.5,3.3,.7,0,g);
    foglio(tela(420,400,(c,a,b)=>{c.fillStyle='#e9e6dd';c.fillRect(0,0,a,b);const v=(x,y,l,h)=>{const q=c.createLinearGradient(x,y,x+l,y+h);q.addColorStop(0,'#8fa3a8');q.addColorStop(.5,'#3b474a');q.addColorStop(1,'#6b7b80');c.fillStyle=q;c.fillRect(x,y,l,h)};/* porta a sinistra, finestra a destra */v(22,24,140,190);v(22,238,140,146);v(196,24,92,250);v(304,24,92,250);c.fillStyle='#fff';c.fillRect(208,120,64,78);c.fillRect(314,110,52,66);c.drawImage(IM.trav,180,300,240,100)}),2.6,2.15,w+.1,1.8,z(791),E,g,0);
-   {const c=scritta('PORTINERIA','#f7f5ee','#16191c',704,128,96);foglio(c,1.7,.31,w+.14,3.04,z(791),E,g);foglio(c,3.6,.66,w+1.62,3.95,z(790),E,g);box(mFerro,w+1.58,3.95,z(790),.05,.76,3.72,0,g)}
+   {const c=scritta('PORTINERIA','#f7f5ee','#16191c',704,128,96);foglio(c,1.7,.31,w+.14,3.04,z(791),E,g);}
    const L0=.72;box(mMarmo,w+.95,L0/2,z(794),1.9,L0,3.2,0,g);for(let i=0;i<5;i++)box(mMarmo,w+.95,(L0-.12*(i+1))/2+.02,z(794)-1.6-.13-i*.26,1.9,L0-.12*(i+1)+.04,.28,0,g);
    /* muretto con ringhiera, citofono, lampeggiante, fioriera */
    const a=W(405,842),b=W(417,809);{const l=a.distanceTo(b);box(mMuro,(a.x+b.x)/2,.42,(a.z+b.z)/2,l,.84,.35,-Math.atan2(b.z-a.z,b.x-a.x));box(mMarmo,(a.x+b.x)/2,.88,(a.z+b.z)/2,l,.08,.5,-Math.atan2(b.z-a.z,b.x-a.x));pann(mCanc,a,b,.92,1.1,S,1.5)}
