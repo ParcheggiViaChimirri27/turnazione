@@ -58,13 +58,17 @@ const freeze = () => JSON.stringify({ G: GR, S: SG });
 const ORIG = freeze();
 const thaw = (t) => { const x = JSON.parse(t); Object.assign(GR, x.G); Object.assign(SG, x.S); refresh(); };
 const refresh = () => { ALL.length = 0; ALL.push(...GR.A, ...GR.B, ...Object.values(SG).flat()); NAMES.length = 0; NAMES.push(...[...new Set(ALL.map((r) => r[0]))].sort((a, b) => a.localeCompare(b, 'it'))); paint(); };
+const scala = (n) => (nice(n).match(/\s*(\[\p{L}\])$/u) || ['', ''])[1];
 const TINT = {};
-const HUES = '#216fe4 #9e2712 #168611 #cc19ba #244b6b #7417d1 #966c2c #53570a #77286f #c84357 #2336e7 #107f7f #845bcf #1350ac #6f3b25 #563297 #a11268 #0a5e52 #aa3ae7 #d81b8c #3378b0 #1e521b #c54c18 #8c13aa #5e7d24 #54461c #2e458a #97118a #e31c1c #3d37a6 #0f630b #9847e8 #2d7b9c #7e2a43 #93119a #73780f #c63b8f #0c5b6a #b15c16 #754b0d #6119e5 #5d68d0 #10815f #682d88 #424c19 #bb38c2 #a5123e #1745cf #105791 #913710 #8215bc #1876c3 #7659eb #1b5048 #de1b56 #9f4dcb #5564ea #26823d #dc1b72 #bc1ee3 #0b603a #802b2b #d31aa5'.split(' ');
-const paint = () => { Object.keys(TINT).forEach((k) => { delete TINT[k]; }); let i = 0; ALL.forEach((q) => { if (!TINT[q[0]]) TINT[q[0]] = HUES[i++ % HUES.length]; }); };
+/* un colore per scala, con la stessa iniziale: Arancione, Blu, Ciclamino, Dorato. [scritte su bianco, casella, numero nella casella, casella di chi e' fuori turno] */
+const COLORI = { A: ['#C24100', '#D9480F', '#FFFFFF', '#FDE9DF'], B: ['#1550B8', '#1550B8', '#FFFFFF', '#E3ECF9'], C: ['#B81E76', '#C2257F', '#FFFFFF', '#FBE4F0'], D: ['#866000', '#E5AE00', '#14233B', '#FFF3C9'] }, SENZA = ['#5A697E', '#5A697E', '#FFFFFF', '#E8EEF5'];
+const tinte = (n) => COLORI[scala(n).slice(1, 2).toUpperCase()] || SENZA;
+/* lettera e colori della scala */
+const segno = (n) => ({ z: n ? scala(n).slice(1, 2) : '', b: n ? tinte(n)[1] : SENZA[1], f: n ? tinte(n)[2] : '#FFFFFF' });
+const paint = () => { Object.keys(TINT).forEach((k) => { delete TINT[k]; }); ALL.forEach((q) => { TINT[q[0]] = tinte(q[0])[0]; }); };
 paint();
 const quotas = (n) => [...['A', 'B'].map((g) => ({ rows: GR[g], kind: 'Turno', g })), ...Object.keys(SG).map((g) => ({ rows: SG[g], kind: 'Turnetto', g }))].filter((x) => x.rows.some((r) => r[0] === n)).map((x) => ({ ...x, spot: x.rows.find((r) => r[0] === n)[1] }));
 const short = (n) => nice(n);
-const scala = (n) => (nice(n).match(/\s*(\[\p{L}\])$/u) || ['', ''])[1];
 const senza = (n) => nice(n).replace(/\s*\[\p{L}\]$/u, '');
 const cogn = (n) => senza(n).split(' - ')[0];
 /* nome breve: il primo cognome, con la scala o per intero solo se serve a distinguerlo */
@@ -170,8 +174,8 @@ class Component extends DCLogic {
       const rest = [...new Set(ALL.filter((r) => r[1] === n && !(c && r[0] === c.n)).map((r) => short(r[0])))];
       return { n, x, y, a, back: -a, w: w || 30, h: h || 35, c, tone,
         px: x + 75, py: y + 10, label: tone ? n : '', fs: 30, bg: tone || 'transparent', z: k ? 4 : m || fv ? 3 : 1, fv, glow: k ? '0 0 0 4px #17407A' : m ? '0 0 0 3px #FFFFFF' : fv ? '0 0 0 2px #14233B' : 'none', numFg: k ? (c ? TINT[c.n] : '#14233B') : fv && !m ? '#14233B' : '#FFFFFF',
-        tint: c ? TINT[c.n] : '#5A697E', tap: () => this.pick(n),
-        cell: () => (this.wide ? this.pick(n) : this.setState({ sheet: { spot: n } })), cellBd: k || m ? '3px solid #14233B' : fv ? '4px solid #FFC800' : '1px solid #C3CEDA', cellIn: 'none', l1: !c ? 'Libero' : alta ? righe(c.n)[0] : brief(c.n), l2: c && alta ? righe(c.n)[1] : '',
+        tint: c ? TINT[c.n] : '#5A697E',   ...segno(c && c.n), cb: m && c ? tinte(c.n)[1] : '#FFFFFF', cf: m && c ? tinte(c.n)[2] : '#14233B', tap: () => this.pick(n),
+        cell: () => (this.wide ? this.pick(n) : this.setState({ sheet: { spot: n } })), cellBd: (st.vw < 350 ? '2px' : '4px') + ' solid ' + (k ? '#14233B' : c ? tinte(c.n)[1] : SENZA[1]), cellIn: 'none', l1: !c ? 'Libero' : alta ? righe(c.n)[0] : senza(brief(c.n)), l2: c && alta ? righe(c.n)[1].replace(/^\[\p{L}\]$/u, '') : '',
         who: c ? nice(c.n) + (m ? ' (tu)' : '') : p.free ? 'Libero per tutti' : 'Non assegnato', kind: c ? c.k : '', others: rest.length ? 'Altri turni: ' + rest.join(', ') : 'Sempre suo',
         aria: 'Posto ' + n + ', ' + (c ? nice(c.n) + ', ' + c.k : 'libero'), open: () => this.setState({ sheet: { spot: n } }) };
     });
@@ -202,7 +206,7 @@ class Component extends DCLogic {
       scroller: this.scroller, mapBox: this.mapBox, pvBox: this.pvBox, ms, mx: Math.round(picW / 2 - (202 + 75) * ms - Math.max(0, Math.min(90, (picW - 400 * ms) / 2 - 4))), my: Math.round(st.vh / 2 - (383 + 10) * ms), notMap: st.tab !== 'map', hint: !st.pick && !fav, showGrid: st.tab === 'map' && (grid || both), showPic: st.tab === 'map' && !grid, isPic: st.tab === 'map' && !grid, isGrid: st.tab === 'map' && grid,
       picBg: st.tab === 'map' && !grid ? '#17407A' : 'transparent', picFg: st.tab === 'map' && !grid ? '#FFFFFF' : '#46556B', gridBg: st.tab === 'map' && grid ? '#17407A' : 'transparent', gridFg: st.tab === 'map' && grid ? '#FFFFFF' : '#46556B',
       setPic: () => { this.go({ tab: 'map', view: 'map' }); }, setGrid: () => { this.go({ tab: 'map', view: 'grid', pick: null }); },
-      cellNum: Math.round(alta ? Math.max(18, Math.min(46, ch * .4, cw * .5)) : Math.max(18, Math.min(50, ch * .48, cw * .56))), cellName: Math.round((alta ? Math.max(11.5, Math.min(21, cw * .183, ch * .2)) : Math.max(11.5, Math.min(23, cw * .165, ch * .32))) * 10) / 10, spots, toast: st.toast, sheet: !!st.sheet, close: () => this.setState({ sheet: null }),
+      chipS: st.vw < 350 ? 13 : 17, chipF: st.vw < 350 ? 12 : 15, cellNum: Math.round(alta ? Math.max(18, Math.min(46, ch * .4, cw * .5)) : Math.max(18, Math.min(50, ch * .48, cw * .56))), cellName: Math.round((alta ? Math.max(11.5, Math.min(21, cw * .183, ch * .2)) : Math.max(11.5, Math.min(23, cw * .165, ch * .32))) * 10) / 10, spots, toast: st.toast, sheet: !!st.sheet, close: () => this.setState({ sheet: null }),
       notNow: !now, goToday: () => setI(CUR), prev: () => setI(st.i - 1), next: () => setI(st.i + 1),
       range: rg(p), rangeNote: now ? (left === 1 ? 'In corso, cambia domani' : 'In corso, altri ' + left + ' giorni') : p.free ? 'Parcheggio libero' : st.i === CUR + 1 ? 'Prossimo turno' : st.i < CUR ? 'Turno passato' : 'Turno futuro',
       date: st.day || iso(now ? TODAY : p.start),
@@ -215,7 +219,7 @@ class Component extends DCLogic {
       tabs: TABS.map(([id, t, d]) => ({ t, d, cur: st.tab === id ? 'page' : 'false', bg: st.tab === id ? '#E8EEF5' : 'transparent', fg: st.tab === id ? '#17407A' : '#46556B', go: () => this.go({ tab: id, hi: null, pick: null }) })),
       tabPeople: () => this.go({ tab: 'people' }), q: st.q, onQ: (e) => this.setState({ q: e.target.value }), noPeople: st.tab === 'people' && !pl.length, noFav: !st.stars.length,
       people: pl.map((n) => { const a = mine(n, p), s = st.stars.includes(n);
-        return { name: nice(n) + (n === me ? ' (tu)' : ''), num: p.free ? 'Libero' : a.length ? a.map((x) => x.s).join('+') : 'Fuori', size: p.free || a.length !== 1 ? '21px' : '31px', bg: a.length ? TINT[n] : '#E8EEF5', fg: a.length ? '#FFFFFF' : '#46556B',
+        return { name: senza(n), tu: n === me ? ' (tu)' : '', ...segno(n), num: p.free ? 'Libero' : a.length ? a.map((x) => x.s).join('+') : 'Fuori', size: p.free ? '17px' : a.length !== 1 ? '19px' : '29px', fg: a.length ? '#14233B' : '#5A697E',
           sub: (p.free ? 'Parcheggio libero' : a.length ? kinds(a) : nextLine(n, st.i)),
           starFill: s ? '#FFC800' : 'none', starStroke: s ? '#A87B00' : '#7E8DA1', starLabel: (s ? 'Togli dai preferiti ' : 'Aggiungi ai preferiti ') + nice(n), star: () => this.flip('stars', 'preferiti', n), open: () => this.setState({ sheet: { name: n } }) }; }),
       year: String(st.year), years: [0, 1, 2, 3].map((k) => ({ v: String(TODAY.getFullYear() + k) })), onYear: (e) => this.setState({ year: e.target.value }), demo: () => this.say('Nella mockup il PDF non parte. Nell’app vera sì.')
