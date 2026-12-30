@@ -21,7 +21,7 @@ const mese = (y, m, PER, occ) => {
   const k = (p, t) => { if (p.free) return ''; const o = occ(p); return Object.keys(o).filter((s) => o[s].k === t).map((s) => s + o[s].n).join('|'); };
   const cosa = (p) => { const i = PER.indexOf(p), q = PER[i - 1]; return p.free ? 'LIBERO|PER|TUTTI' : !q ? '' : q.free ? 'RIPARTE|IL|TURNO' : k(p, 'Turno') === k(q, 'Turno') ? 'CAMBIA|SOLO IL|TURNETTO' : 'CAMBIANO|TURNO E|TURNETTO'; };
   const turni = pe.filter((p) => !p.free), doppio = turni.length > 1 && k(turni[0], 'Turno') !== k(turni[1], 'Turno'), ih = doppio ? 46 : 62, F = feste(y);
-  let t = 17 + ih + 1.6, o = FORO + quadro('ingresso.jpg', 2100 / 671, 8, 17, 194, ih, .5);
+  let t = 17 + ih + 1.6, o = FORO + quadro(`mese-${String(m + 1).padStart(2, '0')}.jpg`, 194 / (m === 3 || m > 9 ? 46 : 62), 8, 17, 194, ih, .5);
   o += `<div class="a me" style="top:${t + .8}mm">${MESI[m]} ${y}</div><div class="a zd" style="top:${t}mm">` + [SEGNI[m], SEGNI[(m + 1) % 12]].map((s) => `<div class="zo"><i>${String.fromCharCode(0x2648 + s[2])}</i><b>${s[0]}</b><span>${s[1]}</span></div>`).join('') + `</div><img class="a" alt="" src="${D}via.jpg" style="left:163.4mm;top:${t + 2.5}mm;width:38.6mm;height:11.5mm">`;
   t += 17.2; const rh = (doppio ? 73.2 : pe.length > 1 ? 77.2 : 83.2) / sett, vuoti = (q) => '<div class="d"></div>'.repeat(q);
   o += `<div class="a g" style="top:${t}mm;grid-template-rows:6.7mm repeat(${sett},${rh}mm)">` + ['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'].map((x) => `<b class="s">${x}</b>`).join('') + vuoti(da);
