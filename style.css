@@ -12,3 +12,17 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #E08A00;outline-offset:1px}
 .dt:focus-within{outline:3px solid #E08A00}
 .scr{scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
+@font-face{font-family:'Frase';src:url(calendario/frase-700.ttf);font-weight:700;font-display:block}
+@font-face{font-family:'Frase';src:url(calendario/frase-500.ttf);font-weight:500;font-display:block}
+@font-face{font-family:'Segni';src:url(calendario/segni.ttf);font-display:block}
+.cal,.cal *{box-sizing:border-box;margin:0}.cal{font-family:Testo,sans-serif;color:#000;line-height:1.2;text-align:left}.cal .a{position:absolute}.cal i,.cal em{font-style:normal}
+.cal .foro{left:102.5mm;top:4.5mm;width:5mm;height:5mm;border:.35mm solid #000;border-radius:50%}.cal .qu{border:0 solid #000;border-radius:2.5mm;overflow:hidden}
+.cal .tit{left:8mm;width:194mm;text-align:center;font:900 31mm/28mm Cond}.cal .me{left:8mm;font:900 18mm/15mm Cond;letter-spacing:-.2mm;white-space:nowrap}
+.cal .zd{left:105.5mm;display:flex}.cal .zo{width:27mm;text-align:center}.cal .zo i{display:block;font:8.4mm/7.2mm Segni;margin-bottom:1.2mm}.cal .zo b{display:block;font:900 4.5mm/4mm Cond}.cal .zo span{display:block;font:700 3.1mm/3.3mm Testo;white-space:nowrap}
+.cal .g{left:8mm;width:194mm;display:grid;grid-template-columns:repeat(7,1fr);border:.5mm solid #000;border-radius:2mm;overflow:hidden}.cal .s{font:800 4.2mm/6.4mm Testo;text-align:center;border-bottom:.3mm solid #000}.cal .s:nth-child(7){background:#000;color:#fff}
+.cal .d{position:relative;border-right:.2mm solid #888;border-bottom:.2mm solid #888;padding:.5mm 1.6mm}.cal .d:nth-child(7n){border-right:0;border-left:.3mm solid #000}.cal .d .n{font:900 10.5mm/10.4mm Cond;display:inline-block}.cal .fe .n{border:.6mm solid #000;border-radius:2mm;font-size:9mm;line-height:8.6mm;min-width:9.4mm;text-align:center;padding:0 1mm;margin:.4mm 0 0 -.6mm}
+.cal .d small{position:absolute;left:12.4mm;right:.3mm;top:2mm;font:700 2.7mm/1.12 Testo}.cal .d .c{position:absolute;right:1.2mm;left:12.5mm;top:1.5mm;font:800 2.75mm/1.12 Testo;text-align:right;white-space:nowrap}
+.cal .fr{left:8mm;width:194mm;height:7mm;line-height:7mm;font-family:Frase,serif;text-align:center;white-space:nowrap}.cal .fr b{font-weight:700}.cal .fr em{font-weight:500;margin-left:.28em}
+.cal .h{display:flex;justify-content:space-between;font:900 5.6mm/6.4mm Cond;height:7.4mm;border:.5mm solid #000;border-radius:1.4mm;padding:0 2mm;white-space:nowrap}.cal .h em{font:700 3.6mm/6.4mm Testo}.cal .ne{background:#000;color:#fff}.cal .ce{display:block;text-align:center}.cal .su{font:900 4.4mm/5.4mm Cond;margin-top:1mm;border-bottom:.5mm solid #000}
+.cal .co{display:grid;grid-auto-flow:column;column-gap:4mm}.cal .r{display:flex;align-items:center;border-bottom:.2mm solid #999;white-space:nowrap}.cal .r b{font-family:Cond;font-weight:900;width:1.75em;flex:none;text-align:right;padding-right:.45em;font-size:1.18em;line-height:1}.cal .r span{font-family:Cond;font-weight:700;line-height:1}
+.cal .lib{background:#000;color:#fff;border-radius:2.5mm;text-align:center;padding:2.6mm}.cal .l1{font:900 10.5mm/11mm Cond}.cal .l2{font:700 4.6mm/5.5mm Testo}.cal .ri{height:9mm;border-bottom:.25mm solid #888}.cal .lib+.su,.cal .a>.su:first-child{margin-top:1mm}

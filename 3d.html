@@ -188,7 +188,7 @@ function costruisci(IM){
   const lati={A:[[400,498],[399,810]],B:[[240,96],[400,498]],C:[[240,96],[400,498]],D:[[513,810],[509,472]]};
   porte.forEach(p=>{const[a,b]=lati[p.l].map(q=>W(...q)),d=b.clone().sub(a).normalize(),n=V(-d.z,0,d.x);if((p.l==='D')===(n.x>0))n.negate();const c=W(...p.p),ry=Math.atan2(n.x,n.z),g=gr[p.l==='C'?'B':p.l],q=(o,y,w,h,e,m,t=0)=>box(m,c.x+n.x*o+d.x*t,y,c.z+n.z*o+d.z*t,w,h,e,ry,g);
     q(.05,1.6,2.8,3.2,.5,mTrav);q(.6,.1,3,.2,1.3,mMarmo);q(.5,.3,2.8,.2,1,mMarmo);q(.85,3,3.7,.12,1.8,mSotto);q(.85,3.14,3.8,.24,1.9,mArancio);
-    foglio(portaT,2,2.5,c.x+n.x*.34,1.66,c.z+n.z*.34,ry,g,0);foglio(scritta('SCALA '+p.l,COL[p.l],INK[p.l]||'#fff'),3.2,.8,c.x+n.x*1.84,3.72,c.z+n.z*1.84,ry,g)});
+    foglio(portaT,2,2.5,c.x+n.x*.34,1.66,c.z+n.z*.34,ry,g,0);{/* come nella realta': solo la lettera nera sul travertino, a destra (la D a sinistra) */const k=p.l==='D'?-1:1,m=new T.Mesh(new T.PlaneGeometry(.5,.5),new T.MeshBasicMaterial({map:scritta(p.l,'rgba(0,0,0,0)','#111',128,128,150),transparent:true}));m.position.set(c.x+n.x*.33+n.z*1.24*k,2.62,c.z+n.z*.33-n.x*1.24*k);m.rotation.y=ry;add(m,g,0,0)}});
   /* ---- portineria: pilastro arancio, porta bianca, pianerottolo e gradini ---- */
   {const g=gr.A,w=W(399.2,0).x,z=y=>W(0,y).z,E=Math.PI/2;
    box(mArancio,w,1.65,z(807),.5,3.3,.7,0,g);
