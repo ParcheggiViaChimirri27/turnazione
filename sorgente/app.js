@@ -291,12 +291,26 @@ class App extends Component {
   /* chi tocca appena fuori da un posto prende il piu' vicino: utile sugli schermi piccoli */
   vicino(e) { if (e.target.closest('button')) return; const r = [...e.currentTarget.querySelectorAll('button[aria-label^="Posto "]')].map((b) => { const q = b.getBoundingClientRect(); return [Math.hypot(q.left + q.width / 2 - e.clientX, q.top + q.height / 2 - e.clientY), b]; }).sort((a, b) => a[0] - b[0])[0]; if (r && r[0] < 30) r[1].click(); }
   /* tasto Indietro del telefono: chiude quello che è aperto invece di uscire */
-  indietro() { const s = this.state; if (s.pdf) this.setState({ pdf: null }); else if (s.sheet) this.setState({ sheet: null }); else if (s.edit) this.go({ edit: null }); else if (s.tab === 'manage') this.go({ tab: 'people', q: '' }); else if (s.tab !== 'map') this.go({ tab: 'map' }); }
+  indietro() { const s = this.state; if (s.tre) this.setState({ tre: false }); else if (s.pdf) this.setState({ pdf: null }); else if (s.sheet) this.setState({ sheet: null }); else if (s.edit) this.go({ edit: null }); else if (s.tab === 'manage') this.go({ tab: 'people', q: '' }); else if (s.tab !== 'map') this.go({ tab: 'map' }); }
   componentDidUpdate(_, prev) {
-    const s = this.state, on = !!(s.pdf || s.sheet || s.edit || s.tab !== 'map');
+    const s = this.state, on = !!(s.tre || s.pdf || s.sheet || s.edit || s.tab !== 'map');
     if (on && !this.dentro) { this.dentro = true; history.pushState({ p: 1 }, ''); } else if (!on && this.dentro) { this.dentro = false; this.salta = true; history.back(); }
     if (s.pdf && s.pdf !== prev.pdf) { this.file = null; clearTimeout(this.tp); this.tp = setTimeout(() => { this.prepara().catch(() => {}); }, 350); }
     if (!s.pdf && prev.pdf) { this.file = null; }
+    if (!!s.tre !== !!prev.tre) this.cortile(!!s.tre);
+  }
+  /* cortile in 3D: una pagina a parte (3d.html) sopra l'app, si carica solo quando serve; nomi e turni glieli passa l'app */
+  cortile(apri) {
+    if (this.f3) { this.f3.remove(); this.f3 = null; removeEventListener('message', this.m3); }
+    if (!apri) return;
+    const f = this.f3 = document.createElement('iframe'); f.title = 'Cortile in 3D'; f.src = '3d.html'; f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;background:#CFE3F2';
+    this.m3 = (e) => {
+      if (!this.f3 || e.source !== this.f3.contentWindow || !e.data) return; const d = e.data;
+      if (d.tre === 'pronto') { const da = Math.max(0, Math.min(this.state.i, PER.length - 9) - 9), per = PER.slice(da, da + 27).map((p) => { const o = occ(p), x = {}; Object.keys(o).forEach((n) => { x[n] = [o[n].n, o[n].k === 'Turnetto' ? 1 : 0]; }); return [rg(p), x]; }); this.da3 = da; e.source.postMessage({ tre: 'dati', per, i: this.state.i - da }, '*'); }
+      else if (d.tre === 'turno' && Number.isInteger(d.i)) this.setState({ i: Math.max(0, Math.min(PER.length - 1, this.da3 + d.i)), day: null, pick: null });
+      else if (d.tre === 'chiudi') this.setState({ tre: false });
+    };
+    addEventListener('message', this.m3); document.body.appendChild(f); f.addEventListener('load', () => f.focus());
   }
   prepara() { if (!this.file) { const d = this.state.pdf; this.file = creaPdf(this.pv).catch((e) => { this.file = null; throw e; }); this.nome = this.titolo(d); } return this.file; }
   titolo(d) { const s = this.state.i; if (d.k === 'anno') return 'Parcheggi portineria ' + PER[YEARSET(PER[s].free ? s + 1 : s)[7]].end.getFullYear() + '.pdf'; return (d.p.length > 1 ? 'Parcheggi fogli A3 ' + PER[d.p[d.p.length - 1]].end.getFullYear() : 'Parcheggi ' + rg(PER[d.p[0]]).replace(/°/g, '').replace('–', '-')) + '.pdf'; }
@@ -315,7 +329,7 @@ class App extends Component {
   }
   renderVals() {
     const v = super.renderVals(), s = this.state, MSG = { no: 'Parola d’ordine sbagliata.', troppi: 'Troppi tentativi. Riprova tra qualche minuto.', rete: 'Non c’è connessione. Riprova.', errore: 'Firebase non risponde: controlla config.js e le istruzioni.' };
-    return Object.assign(v, { mappa: 'mappa-' + s.quadro + '.webp', mini: 'mini-' + s.quadro + '.webp', cielo: this.cielo, vicino: this.vicino, pwCls: s.eye ? '' : 'segreto', pwMsg: MSG[s.pwErr] || '', pwGo: s.busy ? 'Un attimo…' : 'Entra', mgGo: s.busy ? 'Salvo…' : 'Salva', mgResetLabel: s.sicuro ? 'Tocca ancora per confermare' : 'Torna ai nomi originali', solo: !Rete.attiva, pvPrint: () => this.stampa(), pvPrintLabel: s.pvBusy ? 'Preparo…' : INVIA ? 'Stampa o invia' : 'Stampa', pvSaveOn: !iOS, pvSave: () => this.conPdf((b, n) => this.scarica(b, n)) });
+    return Object.assign(v, { apri3d: () => this.setState({ tre: true, pick: null, sheet: null }), mappa: 'mappa-' + s.quadro + '.webp', mini: 'mini-' + s.quadro + '.webp', cielo: this.cielo, vicino: this.vicino, pwCls: s.eye ? '' : 'segreto', pwMsg: MSG[s.pwErr] || '', pwGo: s.busy ? 'Un attimo…' : 'Entra', mgGo: s.busy ? 'Salvo…' : 'Salva', mgResetLabel: s.sicuro ? 'Tocca ancora per confermare' : 'Torna ai nomi originali', solo: !Rete.attiva, pvPrint: () => this.stampa(), pvPrintLabel: s.pvBusy ? 'Preparo…' : INVIA ? 'Stampa o invia' : 'Stampa', pvSaveOn: !iOS, pvSave: () => this.conPdf((b, n) => this.scarica(b, n)) });
   }
 }
 const radice = document.getElementById('app'); radice.textContent = ''; render(h(App, { h: '100%' }), radice);
@@ -323,7 +337,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListe
   try {
     const primo = !!navigator.serviceWorker.controller;
     /* se esce una versione nuova mentre l'app è aperta, si ricarica da sola (mai mentre stai scrivendo) */
-    navigator.serviceWorker.addEventListener('controllerchange', () => { const s = app && app.state; if (primo && s && s.tab === 'map' && !s.sheet && !s.pdf && !occupato) location.reload(); });
+    navigator.serviceWorker.addEventListener('controllerchange', () => { const s = app && app.state; if (primo && s && s.tab === 'map' && !s.tre && !s.sheet && !s.pdf && !occupato) location.reload(); });
     await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); const r = await navigator.serviceWorker.ready; setTimeout(() => r.active && r.active.postMessage('dopo'), 2500);
   } catch (e) {}
 }, 600));

@@ -23,6 +23,7 @@ Per cambiare la parola d'ordine: elimina l'utente in Authentication e ricrealo c
 - `data.json`: nomi e posti di partenza. Dopo il primo salvataggio dall'app valgono quelli su Firebase.
 - `app.js`: programma pronto. Il codice leggibile è in `sorgente`.
 - `sw.js`: apertura veloce e uso senza connessione. **Ogni volta che cambi un file**, aumenta il numero in `VERSIONE`, così i telefoni si aggiornano.
+- `3d.html` e `three.module.min.js`: il cortile in 3D. Si caricano solo premendo il pulsante 3D; nomi e turni arrivano dall'app.
 - `mappa-1..5.webp`: primavera, estate, autunno, inverno, neve. L'app scarica solo quella che serve.
 
 ## Stagioni e meteo
